@@ -2,7 +2,7 @@ import streamlit as st
 import os
 import sys
 
-# مطمئن شدن از شناخت مسیر پوشه core در زمان اجرای استریم‌لیت
+# Sicherstellen, dass das core-Paket beim Start über Streamlit gefunden wird
 aktueller_pfad = os.path.dirname(os.path.abspath(__file__))
 if aktueller_pfad not in sys.path:
     sys.path.insert(0, aktueller_pfad)
@@ -12,21 +12,21 @@ from core.database import DatabaseManager
 from core.analyzer import StrompreisAnalyzer
 
 def main():
-    # ساخت آبجکت‌های اصلی
+    # Objekte der Kern-Logik erstellen
     api_client = AwattarApiClient()
     db_manager = DatabaseManager()
     analyzer = StrompreisAnalyzer()
 
-    # تنظیمات صفحه وب
+    # Seiteneinstellungen
     st.set_page_config(page_title="Strompreis-Assistent", page_icon="⚡", layout="centered")
 
-    # هدر اصلی برنامه
+    # Kopfbereich
     st.title("⚡ Strompreis-Assistent")
     st.write("Willkommen! Diese Anwendung hilft Ihnen, Stromkosten im Haushalt zu sparen.")
     
     st.divider()
 
-    # بخش اول: دریافت داده‌ها
+    # Bereich 1: Daten abrufen
     st.header("🔄 Daten-Synchronisation")
     st.write("Verbindet sich mit der aWATTar-API, um die aktuellen Preise abzurufen.")
     
@@ -41,11 +41,11 @@ def main():
 
     st.divider()
 
-    # بخش دوم: فرم محاسبه دستگاه‌ها با منوی کشویی
+    # Bereich 2: Berechnung pro Gerät (Dropdown)
     st.header("🔌 Günstigste Startzeit berechnen")
     st.write("Wählen Sie ein Haushaltsgerät aus, um die beste Startzeit zu ermitteln.")
 
-    # تعریف لیست دستگاه‌ها به همراه توان مصرفی پیش‌فرض آن‌ها (به کیلووات - kW)
+    # Geräteliste mit Standard-Leistung (kW) und Standard-Laufzeit (h)
     geraete_daten = {
         "Waschmaschine": {"leistung": 2.0, "laufzeit": 2.0},
         "Geschirrspüler": {"leistung": 1.5, "laufzeit": 3.0},
@@ -56,17 +56,17 @@ def main():
         "Staubsauger": {"leistung": 0.8, "laufzeit": 1.0}
     }
 
-    # ۱. منوی کشویی برای انتخاب دستگاه
+    # 1. Dropdown zur Geräteauswahl
     auswahl_geraet = st.selectbox(
         "Wählen Sie ein Gerät aus:",
         options=list(geraete_daten.keys())
     )
 
-    # استخراج اطلاعات پیش‌فرض دستگاه انتخاب شده
+    # Standardwerte des gewählten Geräts
     standard_leistung = geraete_daten[auswahl_geraet]["leistung"]
     standard_laufzeit = geraete_daten[auswahl_geraet]["laufzeit"]
 
-    # ۲. فیلدهای ورودی که بر اساس دستگاه انتخاب شده، مقدار پیش‌فرضشان تغییر می‌کند
+    # 2. Eingabefeld, dessen Standardwert vom gewählten Gerät abhängt
     laufzeit = st.number_input(
         "Benoetigte Laufzeit (in Stunden):",
         min_value=1.0, 
@@ -75,7 +75,7 @@ def main():
         step=1.0
     )
     
-    # نمایش توان مصرفی دستگاه به کاربر جهت اطلاع
+    # Leistung des Geräts zur Info anzeigen
     st.caption(f"ℹ️ Geschätzte Leistung für dieses Gerät: {standard_leistung} kW")
 
     if st.button("Beste Startzeit ermitteln"):
@@ -90,18 +90,18 @@ def main():
                 else:
                     st.success(f"💡 Empfehlung für Ihre {auswahl_geraet}:")
                     
-                    # نمایش نتایج به صورت کارت‌های زیبا (Metrics)
+                    # Ergebnisse als Metrik-Karten anzeigen
                     col1, col2 = st.columns(2)
                     with col1:
                         st.metric(label="Beste Startzeit", value=f"Ab {empfehlung['start_time']} Uhr")
                     with col2:
                         st.metric(label="Durchschnittlicher Preis", value=f"{empfehlung['durchschnitt_preis']} Cent/kWh")
                     
-                    # محاسبه هزینه تقریبی مصرف این دستگاه
+                    # Geschätzte Kosten für diesen Lauf
                     gesamtkosten = round((standard_leistung * laufzeit * empfehlung['durchschnitt_preis']) / 100, 2)
                     st.info(f"💰 Geschätzte Gesamtkosten für diesen Lauf: ca. {gesamtkosten} €")
                     
-                    # ذخیره تاریخچه دقیق این محاسبه در دیتابیس
+                    # Berechnung in der Historie speichern
                     db_manager.insert_device(auswahl_geraet, standard_leistung, laufzeit)
             else:
                 st.error("❌ Keine Preisdaten vorhanden. Bitte zuerst Preise abrufen!")
