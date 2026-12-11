@@ -3,27 +3,27 @@ from datetime import datetime
 
 class AwattarApiClient:
     def __init__(self):
-        # آدرس رسمی API وب‌سایت آواتار برای دریافت قیمت‌های بازار
+        # Offizielle aWATTar-API für Börsenstrompreise
         self.url = "https://api.awattar.de/v1/marketdata"
 
     def fetch_current_prices(self):
-        """دریافت قیمت‌های برق از API و آماده‌سازی داده‌ها"""
+        """Ruft die Strompreise von der API ab und bereitet sie auf"""
         try:
-            # ارسال درخواست به API با زمان انتظار حداکثر 10 ثانیه
+            # Anfrage mit maximal 10 Sekunden Timeout
             response = requests.get(self.url, timeout=10)
-            response.raise_for_status() # بررسی اینکه آیا اتصال موفق بوده است
+            response.raise_for_status() # Wirft bei HTTP-Fehlern eine Exception
             
             raw_data = response.json()
             market_prices = []
             
-            # استخراج و تبدیل فرمت داده‌های خام API
+            # Rohdaten der API umwandeln
             for item in raw_data.get("data", []):
-                # تبدیل زمان لینوکسی (Timestamp) به ساعت خوانا
+                # Unix-Timestamp (ms) in lesbare Uhrzeit umwandeln
                 start_dt = datetime.fromtimestamp(item["start_timestamp"] / 1000)
                 start_hour = start_dt.strftime("%H:00")
                 
-                # تبدیل قیمت از مگاوات‌ساعت (Eur/MWh) به سنت بر کیلووات‌ساعت (Cent/kWh)
-                # فرمول: قیمت خام تقسیم بر 10
+                # Umrechnung von EUR/MWh in Cent/kWh
+                # Formel: Rohpreis / 10
                 price_eur_mwh = item["marketprice"]
                 price_cent_kwh = round(price_eur_mwh / 10, 2)
                 

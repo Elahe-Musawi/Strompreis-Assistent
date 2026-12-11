@@ -1,2 +1,17 @@
+# Python
 __pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtuelle Umgebung
+.venv/
+venv/
+env/
+
+# Lokale Daten / Secrets
 daten.db
+.env
+
+# IDE
+.vscode/
+.idea/

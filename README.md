@@ -36,6 +36,31 @@ Strompreis-Assistent/
 │   ├── database.py       # Verwaltung der SQLite-Tabellen und Datenpersistenz
 │   └── analyzer.py       # Mathematische Logik (Sliding-Window-Algorithmus)
 │
+├── tests/
+│   └── test_analyzer.py  # Unit-Tests für den Sliding-Window-Algorithmus
+│
 ├── main.py               # Haupteinstiegspunkt und Steuerung der Streamlit-GUI
-├── .gitignore            # Ausschluss von Cache-Dateien und der lokalen daten.db
+├── requirements.txt      # Laufzeit-Abhängigkeiten
+├── requirements-dev.txt  # Entwicklungs-Abhängigkeiten (pytest)
+├── .gitignore            # Ausschluss von .venv, Cache-Dateien und der lokalen daten.db
 └── README.md             # Projektdokumentation
+
+---
+
+## ▶️ Installation & Start
+
+```bash
+git clone https://github.com/Elahe-Musawi/Strompreis-Assistent.git
+cd Strompreis-Assistent
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run main.py
+```
+
+## ✅ Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```

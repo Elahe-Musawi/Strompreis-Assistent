@@ -10,10 +10,10 @@ class DatabaseManager:
         return sqlite3.connect(self.db_name)
 
     def init_database(self):
-        """ساخت جدول‌های مورد نیاز در صورت عدم وجود"""
+        """Erstellt die benötigten Tabellen, falls sie noch nicht existieren"""
         with self._get_connection() as conn:
             cursor = conn.cursor()
-            # جدول اول: ذخیره قیمت‌های برق بازار بورس
+            # Tabelle 1: Börsenstrompreise
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS marktplatz_preise (
                     timestamp INTEGER PRIMARY KEY,
@@ -21,7 +21,7 @@ class DatabaseManager:
                     preis REAL
                 )
             """)
-            # جدول دوم: ذخیره اطلاعات دستگاه‌ها و شبیه‌سازی مصرف
+            # Tabelle 2: Geräte und simulierter Verbrauch
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS geraete_log (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -34,7 +34,7 @@ class DatabaseManager:
             conn.commit()
 
     def save_market_prices(self, price_list):
-        """ذخیره قیمت‌های دریافت شده در دیتابیس"""
+        """Speichert die abgerufenen Preise in der Datenbank"""
         if not price_list:
             return
         with self._get_connection() as conn:
@@ -47,7 +47,7 @@ class DatabaseManager:
             conn.commit()
 
     def insert_device(self, name, leistung, laufzeit):
-        """ثبت دستگاه محاسبه شده در دیتابیس"""
+        """Protokolliert eine Geräte-Berechnung in der Datenbank"""
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("""
